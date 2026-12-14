@@ -12,7 +12,7 @@ function argValue(args: string[], flag: string): string | undefined {
 function main(): void {
   const args = process.argv.slice(2);
   if (args.includes("-h") || args.includes("--help")) {
-    console.log(`logscrub v0.1.0 — Zero-dependency static security auditor
+    console.log(`logscrub v0.2.0 — Zero-dependency static security auditor
 
 Usage:
   logscrub [path] [--json | --sarif | --markdown]

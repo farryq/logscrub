@@ -32,7 +32,7 @@ export function findingFingerprint(f: Pick<BaseFinding, "file" | "rule" | "messa
 export function saveBaseline(filePath: string, findings: BaseFinding[]): void {
   const payload: BaselineFile = {
     tool: "logscrub",
-    version: "0.1.0",
+    version: "0.2.0",
     generatedAt: new Date().toISOString(),
     fingerprints: Array.from(new Set(findings.map(findingFingerprint))).sort(),
   };

@@ -28,7 +28,7 @@ runs:
           ARGS="$ARGS --baseline ${{ inputs.baseline }}"
         fi
         if [ -n "${{ inputs.sarif-file }}" ]; then
-          npx --yes @farryq/logscrub@0.1.0 $ARGS --sarif --output "${{ inputs.sarif-file }}"
+          npx --yes @farryq/logscrub@0.2.0 $ARGS --sarif --output "${{ inputs.sarif-file }}"
         else
-          npx --yes @farryq/logscrub@0.1.0 $ARGS --markdown >> "$GITHUB_STEP_SUMMARY" || npx --yes @farryq/logscrub@0.1.0 $ARGS
+          npx --yes @farryq/logscrub@0.2.0 $ARGS --markdown >> "$GITHUB_STEP_SUMMARY" || npx --yes @farryq/logscrub@0.2.0 $ARGS
         fi

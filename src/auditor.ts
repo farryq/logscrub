@@ -34,7 +34,13 @@ export function lintLogSource(content: string, fileLabel = "server.ts"): Finding
     if (/\b(?:cookie|set-cookie|session_?id|sessionId)\b/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "LOG005-SESSION-COOKIE-LOGGED", severity: "high", message: "Logging cookies or session IDs enables session hijacking from log aggregators.", fix: "Strip session identifiers before writing log lines." });
     }
-    if (/\b(?:ssn|social_security|credit_?card|cardNumber|cvv)\b/i.test(raw)) {
+        if (/\bJSON\.stringify\s*\(\s*(?:req|request|err\.config)\b/i.test(raw)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "LOG007-STRINGIFY-FULL-REQUEST", severity: "high", message: "JSON.stringify(req/err.config) dumps Authorization headers and request secrets into logs.", fix: "Extract and log only safe fields (status, url, method, message)." });
+    }
+    if (/\b(?:private_?key|jwt|client_?secret|db_?url|database_?url)\b/i.test(raw)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "LOG008-INFRA-SECRET-LOGGED", severity: "critical", message: "Log statement references private key, JWT, client secret, or database URL.", fix: "Never log connection strings or signing secrets." });
+    }
+if (/\b(?:ssn|social_security|credit_?card|cardNumber|cvv)\b/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "LOG006-PII-FINANCIAL-LOGGED", severity: "critical", message: "Log statement references regulated PII/PCI fields (SSN, credit card, CVV).", fix: "Mask or exclude PCI/PII fields from application logs." });
     }
   });
