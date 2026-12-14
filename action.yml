@@ -1,0 +1,34 @@
+name: "logscrub Security Audit"
+description: "Run @farryq/logscrub in GitHub Actions with optional SARIF 2.1.0 & baseline PR diffing."
+inputs:
+  path:
+    description: "Target file or directory to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail CI on findings at or above this severity (low|medium|high|critical)"
+    required: false
+    default: "high"
+  sarif-file:
+    description: "Optional path to write SARIF 2.1.0 report"
+    required: false
+    default: ""
+  baseline:
+    description: "Optional baseline JSON path to suppress legacy findings"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Run logscrub
+      shell: bash
+      run: |
+        ARGS="${{ inputs.path }} --fail-on ${{ inputs.fail-on }}"
+        if [ -n "${{ inputs.baseline }}" ]; then
+          ARGS="$ARGS --baseline ${{ inputs.baseline }}"
+        fi
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          npx --yes @farryq/logscrub@0.1.0 $ARGS --sarif --output "${{ inputs.sarif-file }}"
+        else
+          npx --yes @farryq/logscrub@0.1.0 $ARGS --markdown >> "$GITHUB_STEP_SUMMARY" || npx --yes @farryq/logscrub@0.1.0 $ARGS
+        fi

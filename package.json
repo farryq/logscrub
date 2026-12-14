@@ -1,0 +1,19 @@
+{
+  "name": "@farryq/logscrub",
+  "version": "0.1.0",
+  "description": "Zero-dependency local Application Logging Security & PII-Leak static auditor across 7 languages — catches logging Authorization headers, passwords, API keys, process.env, cookies & raw req.body in CI.",
+  "type": "module",
+  "license": "MIT",
+  "author": "farryq",
+  "repository": { "type": "git", "url": "git+https://github.com/farryq/logscrub.git" },
+  "homepage": "https://github.com/farryq/logscrub#readme",
+  "bugs": { "url": "https://github.com/farryq/logscrub/issues" },
+  "keywords": ["logging", "pii", "secrets", "privacy", "security", "devsecops", "sarif", "linter", "cli"],
+  "bin": { "logscrub": "dist/cli.js" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.0.0" },
+  "scripts": { "build": "tsup", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^22.10.2", "tsup": "^8.3.5", "typescript": "^5.7.2", "vitest": "^3.0.4" }
+}
