@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { auditPath, buildDemoReport } from "./auditor.js";
+import { auditPath, buildDemoReport, generatePinoRedactConfig, scrubLogText } from "./auditor.js";
 import { applyInlineSuppressions, filterFindings, getStagedFiles, loadBaseline, loadToolConfig, saveBaseline } from "./baseline.js";
 import { renderMarkdown, renderSarif, renderTerminal } from "./reporter.js";
 
@@ -12,13 +12,33 @@ function argValue(args: string[], flag: string): string | undefined {
 function main(): void {
   const args = process.argv.slice(2);
   if (args.includes("-h") || args.includes("--help")) {
-    console.log(`logscrub v0.2.0 — Zero-dependency static security auditor
+    console.log(`logscrub v0.3.0 — Zero-dependency log leak auditor & live log redactor
 
 Usage:
   logscrub [path] [--json | --sarif | --markdown]
                [--save-baseline <file>] [--baseline <file>]
                [--staged] [--quiet] [--ignore-rules R1,R2] [--output <file>] [--fail-on critical|high|medium|low]
+  logscrub [logfile] --scrub [--output <clean.log>]   # also supports stdin: cat app.log | logscrub --scrub
+  logscrub --pino-redact                              # print production Pino redaction config
   logscrub --demo`);
+    return;
+  }
+
+  if (args.includes("--pino-redact")) {
+    console.log(generatePinoRedactConfig());
+    return;
+  }
+
+  if (args.includes("--scrub")) {
+    const out = argValue(args, "--output");
+    const fileArg = args.find((a, i) => !a.startsWith("-") && !["--output"].includes(args[i - 1] ?? ""));
+    const rawText = fileArg ? fs.readFileSync(path.resolve(fileArg), "utf8") : fs.readFileSync(0, "utf8");
+    const { scrubbed } = scrubLogText(rawText);
+    if (out) {
+      fs.writeFileSync(path.resolve(out), scrubbed, "utf8");
+    } else {
+      process.stdout.write(scrubbed);
+    }
     return;
   }
 

@@ -78,6 +78,64 @@ export function auditPath(targetPath: string): AuditReport {
   return buildReport(findings, files.length);
 }
 
+export interface ScrubResult {
+  scrubbed: string;
+  redactions: number;
+}
+
+const SCRUB_PATTERNS: Array<[RegExp, string]> = [
+  [/\bBearer\s+[A-Za-z0-9._~+/-]{12,}=*/gi, "Bearer [REDACTED_TOKEN]"],
+  [/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[REDACTED_JWT]"],
+  [/\b(?:AKIA[0-9A-Z]{16}|sk-(?:proj-|ant-|live-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{16,}|npm_[A-Za-z0-9]{20,})\b/g, "[REDACTED_API_KEY]"],
+  [/([a-z][a-z0-9+.-]*:\/\/[^:\s/@]+:)([^@\s/]+)(@)/gi, "$1[REDACTED_PASS]$3"],
+  [/("(?:password|passwd|secret|token|access_token|refresh_token|authorization|api_key|apiKey|cookie|set-cookie|cvv)"\s*:\s*")([^"]+)(")/gi, "$1[REDACTED]$3"],
+  [/(\b(?:password|passwd|secret|token|api_key|authorization)\s*=\s*)([^\s&;,"']+)/gi, "$1[REDACTED]"],
+  [/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "[REDACTED_EMAIL]"],
+];
+
+export function scrubLogText(input: string): ScrubResult {
+  let redactions = 0;
+  let scrubbed = input;
+  for (const [re, replacement] of SCRUB_PATTERNS) {
+    scrubbed = scrubbed.replace(re, (...args) => {
+      redactions++;
+      if (replacement.includes("$1")) {
+        return replacement
+          .replace("$1", String(args[1] ?? ""))
+          .replace("$3", String(args[3] ?? ""));
+      }
+      return replacement;
+    });
+  }
+  return { scrubbed, redactions };
+}
+
+export function generatePinoRedactConfig(): string {
+  return JSON.stringify(
+    {
+      redact: {
+        paths: [
+          "req.headers.authorization",
+          "req.headers.cookie",
+          "res.headers['set-cookie']",
+          "*.password",
+          "*.passwd",
+          "*.secret",
+          "*.token",
+          "*.accessToken",
+          "*.refreshToken",
+          "*.apiKey",
+          "*.creditCard",
+          "*.ssn",
+        ],
+        censor: "[REDACTED]",
+      },
+    },
+    null,
+    2
+  );
+}
+
 export function buildDemoReport(): AuditReport {
   const demo = `console.log("Auth header:", req.headers.authorization);
 logger.info("Login attempt", { email, password });
